@@ -1,6 +1,6 @@
 {
   "name": "image-generation",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "MCP server for Google Gemini Nano Banana 2 image generation, with Claude Code skills",
   "type": "module",
   "bin": {
@@ -34,7 +34,7 @@
   ],
   "license": "SEE LICENSE IN LICENSE",
   "dependencies": {
-    "@google/genai": "^2.3.0",
+    "@google/genai": "^3.8.0",
     "@inquirer/prompts": "^8.4.3",
     "@modelcontextprotocol/sdk": "^1.29.0",
     "chalk": "^5.6.2",

@@ -135,7 +135,7 @@ For variants where you want bit-comparable framing (e.g. A/B color comparisons f
 - Asking for "10 variations" without enumerating each one.
 - Chaining variants (`edit_image(prev_output)` → `edit_image(that_output)` → …). Always anchor on the original.
 - Using batch_generate_image when identity preservation matters — batch is text-only.
-- Re-rendering identical variants at 4K from the start. Iterate at 1K, upscale winners.
+- Re-rendering identical variants at 4K from the start. Iterate at 1K, upscale winners with `upscale_image` (content stays identical).
 
 ## Hand-off
 

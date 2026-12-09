@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildGenerateContentArgs, MODEL_ID } from "../../../src/services/gemini-image.js";
+import { buildGenerateContentArgs, NB3_MODEL_ID, validateCombination } from "../../../src/services/gemini-image.js";
 
 const base = {
   prompt: "a cat",
@@ -9,9 +9,9 @@ const base = {
 };
 
 describe("buildGenerateContentArgs", () => {
-  it("uses MODEL_ID and IMAGE modality", () => {
+  it("auto uses Nano Banana 3 and IMAGE modality", () => {
     const args = buildGenerateContentArgs(base);
-    expect(args.model).toBe(MODEL_ID);
+    expect(args.model).toBe(NB3_MODEL_ID);
     expect(args.config.responseModalities).toEqual(["IMAGE"]);
   });
 
@@ -76,5 +76,57 @@ describe("buildGenerateContentArgs", () => {
   it("candidateCount tracks numImages", () => {
     const args = buildGenerateContentArgs({ ...base, numImages: 4 });
     expect(args.config.candidateCount).toBe(4);
+  });
+
+  describe("Nano Banana 3 features", () => {
+    const png = { data: Buffer.from("x"), mimeType: "image/png" };
+
+    it("maps background=transparent and leaves it out for flash/pro", () => {
+      expect(buildGenerateContentArgs({ ...base, background: "transparent" }).config.imageConfig.background).toBe("TRANSPARENT");
+      expect(buildGenerateContentArgs({ ...base, model: "pro" }).config.imageConfig.background).toBeUndefined();
+    });
+
+    it("maps LOW thinking to MEDIUM on nb3 but keeps LOW on flash", () => {
+      expect(buildGenerateContentArgs({ ...base, thinkingLevel: "LOW" }).config.thinkingConfig?.thinkingLevel).toBe("MEDIUM");
+      expect(buildGenerateContentArgs({ ...base, model: "flash", thinkingLevel: "LOW" }).config.thinkingConfig?.thinkingLevel).toBe("LOW");
+    });
+
+    it("pro still never receives thinkingConfig", () => {
+      expect(buildGenerateContentArgs({ ...base, model: "pro", thinkingLevel: "HIGH" }).config.thinkingConfig).toBeUndefined();
+    });
+
+    it("upscale: no text part, no aspectRatio, task UPSCALE, no thinking", () => {
+      const args = buildGenerateContentArgs({
+        prompt: "", resolution: "4K", numImages: 1, task: "upscale", thinkingLevel: "HIGH", referenceImages: [png],
+      });
+      expect(args.model).toBe(NB3_MODEL_ID);
+      expect(args.config.imageConfig.task).toBe("UPSCALE");
+      expect(args.config.imageConfig.aspectRatio).toBeUndefined();
+      expect(args.config.thinkingConfig).toBeUndefined();
+      expect(args.contents[0]!.parts.some((p) => "text" in p)).toBe(false);
+    });
+
+    it("mask roles become imageMetadata.referenceType", () => {
+      const args = buildGenerateContentArgs({
+        ...base, referenceImages: [{ ...png, role: "base" }, { ...png, role: "mask" }],
+      });
+      const parts = args.contents[0]!.parts as Array<{ imageMetadata?: { referenceType: string } }>;
+      expect(parts[0]!.imageMetadata?.referenceType).toBe("BASE_IMAGE");
+      expect(parts[1]!.imageMetadata?.referenceType).toBe("MASK");
+    });
+
+    it("googleSearch adds the tool (with image search when asked)", () => {
+      expect(buildGenerateContentArgs({ ...base, googleSearch: "web" }).config.tools).toEqual([{ googleSearch: {} }]);
+      expect(buildGenerateContentArgs({ ...base, googleSearch: "web_and_image" }).config.tools?.[0]?.googleSearch.searchTypes)
+        .toEqual({ webSearch: {}, imageSearch: {} });
+    });
+
+    it("validateCombination rejects nb3-only features on flash/pro and 512 on nb3", () => {
+      expect(validateCombination({ ...base, resolution: "8K" }, "pro")).toMatch(/8K/);
+      expect(validateCombination({ ...base, background: "transparent" }, "flash")).toMatch(/Nano Banana 3/);
+      expect(validateCombination({ ...base, resolution: "512" }, "nb3")).toMatch(/512/);
+      expect(validateCombination({ ...base, model: "pro", resolution: "2K", thinkingLevel: "HIGH" }, "pro")).toBeUndefined();
+      expect(validateCombination({ prompt: "x", resolution: "2K", numImages: 1, task: "upscale", referenceImages: [png] }, "nb3")).toMatch(/no text/);
+    });
   });
 });

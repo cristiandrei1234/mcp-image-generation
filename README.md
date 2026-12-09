@@ -1,6 +1,6 @@
-# image-generation — MCP server for Google Nano Banana 2 + Pro
+# image-generation — MCP server for Google Nano Banana 3, Nano Banana 2 + Pro
 
-An MCP (Model Context Protocol) server that gives Claude Code and other MCP-capable clients access to Google's image-generation models, with auto-routing between **Nano Banana 2** (Flash 3.1, fast/cheap default) and **Nano Banana Pro** (Gemini 3 Pro Image, premium for text and multi-reference work).
+An MCP (Model Context Protocol) server that gives Claude Code and other MCP-capable clients access to Google's image-generation models, with **Nano Banana 3** (`gemini-nano-banana-3`, default under `auto` since v0.2) plus **Nano Banana 2** (Flash 3.1, used for 512 drafts or on request) and **Nano Banana Pro** (Gemini 3 Pro Image, on request).
 
 Ships with **12 Claude Code skills** that teach the AI when and how to use the tools — marketing heroes, e-commerce product shots, infographics, style transfer, variants, compositing, upscale/restore, safety handling, and more.
 
@@ -14,7 +14,12 @@ Exposes 6 tools over MCP stdio:
 
 | Tool | Purpose |
 | --- | --- |
-| `generate_image` | Text-to-image. Auto-routes Flash → Pro when `hasText`, `>3 refs`, or `resolution=4K`. |
+| `generate_image` | Text-to-image. `auto` → Nano Banana 3 (512 → Flash). New: `background` (transparent/opaque), `googleSearch`, 8K. |
+| `upscale_image` | [nb3] Direct upscale of 1–14 images to 2K/4K/8K without changing content. |
+| `mask_edit_image` | [nb3] Hard-mask inpainting: only the white area of a PNG mask changes. |
+| `generate_svg_layers` | [nb3] Editable layered SVG (groups, live text) + PNG preview. |
+| `decompose_layers` | [nb3] Split an image into 3–6 registered RGBA layers. |
+| `segment_objects` | [nb3] Named objects → transparent PNG cut-outs. |
 | `edit_image` | Image+text-to-image. Edits, reframes, style transfer, compositing (1–14 references). |
 | `batch_generate_image` | Async batch of up to 100 requests, ~24h delivery, 50% price. |
 | `batch_get_job` | Poll a batch job; downloads images when complete. |
@@ -30,7 +35,7 @@ Plus 12 skills (markdown files) the AI loads on demand to pick the right tool wi
 - **Node.js ≥ 18** (Node 20 or 22 recommended) — <https://nodejs.org>
 - **Google AI Studio API key** — get one free at <https://aistudio.google.com/apikey>
   - The key starts with `AIza...`
-  - Billing must be enabled in Google AI Studio to use Nano Banana Pro (Flash works on the free tier)
+  - Billing must be enabled in Google AI Studio to use Nano Banana 3 and Pro (Nano Banana 3 has no free tier)
 - **Claude Code** (or any MCP-capable client) — <https://claude.com/claude-code>
 
 ---
@@ -176,12 +181,12 @@ Once the server and skills are installed and Claude Code is restarted, you ask i
 | You say | What happens |
 | --- | --- |
 | "Generate a hero image for our SaaS landing page, dark premium aesthetic" | `marketing-hero` skill activates → `generate_image` with `aspectRatio: 21:9`, `resolution: 2K`. |
-| "Make a poster with the headline 'Build agents that ship'" | `marketing-hero` with `hasText: true` → auto-routes to Pro for legible text. |
+| "Make a poster with the headline 'Build agents that ship'" | `marketing-hero` with `hasText: true` → nb3 renders legible text. |
 | "Take this product photo and produce 5 color variants" | `generate-variants` activates; chains `edit_image` from the original anchor. |
-| "Combine this dress photo with this model in a beach setting" | `combine-references` activates; >3 refs → auto-routes to Pro. |
-| "Upscale this image to 4K" | `upscale-or-restore` activates; 4K → Pro. |
+| "Combine this dress photo with this model in a beach setting" | `combine-references` activates; nb3 takes up to 14 refs. |
+| "Upscale this image to 4K" | `upscale-or-restore` activates → `upscale_image` at 4K. |
 | "I need 80 product images for the catalog by tomorrow" | `image-resolution-routing` recommends `batch_generate_image` for 50% off. |
-| "Generate an infographic explaining how MCP servers work" | `infographic` activates with `hasText: true` → Pro. |
+| "Generate an infographic explaining how MCP servers work" | `infographic` activates with `hasText: true` → nb3. |
 
 Files are saved to `<cwd>/Generations/Images/`. Claude returns the absolute path in its reply.
 
@@ -194,9 +199,9 @@ The canonical reference (aspect ratios, resolutions, person-generation policies,
 Short summary:
 
 - **Aspect ratios:** `1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `2:3`, `3:2`, `4:5`, `5:4`, `21:9`, `8:1`, `1:8`, `4:1`, `1:4`.
-- **Resolutions:** `512` (Flash only), `1K`, `2K`, `4K` (4K auto-routes to Pro).
+- **Resolutions:** `512` (Flash only), `1K`, `2K`, `4K`, `8K` (Nano Banana 3 only).
 - **Models:** `auto` (default), `flash`, `pro`.
-- **Auto-routing triggers:** `hasText: true`, `resolution: '4K'`, or `>3` reference images → Pro.
+- **Auto-routing:** `512` → Flash; everything else → Nano Banana 3. Explicit `flash` / `pro` behave as before.
 
 ---
 

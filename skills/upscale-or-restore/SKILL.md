@@ -1,11 +1,13 @@
 ---
 name: upscale-or-restore
-description: Use this when the user wants to upscale, enhance, sharpen, restore, repair, or "improve" an existing image — old photos, low-resolution outputs from a previous call, scans, screenshots needing detail, the final pick from a variant chain. Routes to Pro at 4K automatically when the goal is a high-quality enhanced version.
+description: Use this when the user wants to upscale, enhance, sharpen, restore, repair, or "improve" an existing image — old photos, low-resolution outputs from a previous call, scans, screenshots needing detail, the final pick from a variant chain. Pure upscales use the Nano Banana 3 `upscale_image` tool (content unchanged, 2K/4K/8K); enhance/restore use edit_image.
 ---
 
 # Upscale, enhance, restore
 
-This skill wraps `edit_image` with the right defaults for going FROM an existing image TO a cleaner, sharper, larger, or restored version of it. The model preserves the content; it improves the quality.
+**Pure upscale → `upscale_image`** (Nano Banana 3 task=UPSCALE). No prompt, 1–14 images per call, output 2K/4K/8K, content and aspect ratio unchanged, billed only at the output tier ($0.05 / $0.11 / $0.34). Use it for "make this 4K", the final pick of a variant chain, or print delivery. 8K needs a 2K-class input.
+
+For **enhance** and **restore**, this skill wraps `edit_image` with the right defaults for going FROM an existing image TO a cleaner, sharper, larger, or restored version of it. The model preserves the content; it improves the quality.
 
 Three common goals:
 
@@ -35,27 +37,29 @@ Do NOT activate when:
 
 - **Source image path** on disk. Required.
 - **Goal**: pure upscale (no quality issues to fix) / enhance (sharpen + denoise) / restore (visible damage, color shift, fade)?
-- **Target resolution**: 2K (cheap) or 4K (for print or paid media).
+- **Target resolution**: 2K (cheap), 4K (print / paid media) or 8K (`upscale_image` only, large-format print).
 
 ## 2. Choose parameters
 
 | Param | Default for upscale / restore |
 | --- | --- |
-| Tool | `edit_image` |
+| Tool | `upscale_image` for pure upscale; `edit_image` for enhance/restore |
 | `imagePaths` | `[source_path]` |
 | `aspectRatio` | omit (let the source decide) — only set if also reframing |
 | `resolution` | **4K** (the whole point of the skill is going higher quality) |
-| `model` | omit (auto). 4K auto-routes to Pro. |
+| `model` | omit (auto → Nano Banana 3). |
 | `hasText` | true if the source has text that must remain legible after upscale. Don't set false if there's text. |
 | `personGeneration` | match the source — `ALLOW_ADULT` if the photo has adults |
 | `seed` | optional but useful if you want to retry deterministically |
 | `numImages` | 1 |
 
-**Cost note**: Pro at 4K = $0.24 per image. Be intentional — don't reflexively 4K everything. For internal review, 2K is plenty.
+**Cost note**: nb3 at 4K = $0.113 per image ($0.34 at 8K). Be intentional — don't reflexively 4K everything. For internal review, 2K is plenty.
 
 ## 3. Prompt patterns
 
 ### Pure upscale (no quality fix needed)
+
+Call `upscale_image({ imagePaths: [source], resolution: "4K" })`. No prompt. Only fall back to the edit_image prompt below if you also want light enhancement:
 
 > Upscale the reference image to high resolution while preserving every detail exactly as it appears in the source.
 >
@@ -136,11 +140,11 @@ If anything drifted, retry with a more explicit "preserve" constraint, or accept
 ## 6. When not to use this
 
 - The user wants a meaningfully different image (different subject, new pose, recolored, restyled). Use `edit_image` directly with a change prompt, or `generate-variants` for color/angle swaps.
-- The source is a low-res render of an AI-generated image you JUST made — instead, regenerate at the target resolution in one call (cheaper than upscale-after-the-fact).
+- (Changed with nb3) For an AI image you just made, `upscale_image` is usually better than regenerating: it keeps the exact image you approved.
 
 ## Avoid
 
-- 4K-ing every output reflexively — it's Pro pricing.
+- 4K/8K-ing every output reflexively.
 - "Improve this" with no goal — say upscale OR enhance OR restore, each has different prompts.
 - Trying to restore extremely damaged sources (more than 50% of the photo destroyed) — the model has to fabricate; identity won't survive.
 - Setting `hasText: false` when the source has text — model may delete the text. Set to true.
@@ -148,7 +152,7 @@ If anything drifted, retry with a more explicit "preserve" constraint, or accept
 ## Hand-off
 
 - Source needs content change (not just quality) → `edit_image` directly.
-- Multi-variant chain done, upscale the winner → call this skill on the winner at 4K.
+- Multi-variant chain done, upscale the winner → `upscale_image` at 4K.
 - Brand series, upscale all the final picks → loop this skill per file.
 - Catalog work final delivery → after `ecommerce-product-shot` at 1K iteration, run this skill at 2K for delivery.
 - Safety errors (rare on upscale; sometimes restoration of old photos with people) → `image-safety-handling`.

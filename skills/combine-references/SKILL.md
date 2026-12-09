@@ -41,11 +41,11 @@ Without explicit naming, the model guesses and averages — usually wrong.
 | `imagePaths` | 2–14 references, ORDERED by importance (first = primary subject) |
 | `aspectRatio` | matches the deliverable |
 | `resolution` | 2K (skip 1K — composites need detail) |
-| `model` | omit (auto). >3 refs auto-routes to Pro, which has stronger compositional reasoning. For 4+ refs always uses Pro. |
+| `model` | omit (auto → Nano Banana 3: 14 refs, 4 characters + 10 objects, strong compositional reasoning). Use `"pro"` only to match an existing Pro series. |
 | `hasText` | only if final image needs text |
 | `numImages` | 1 |
 
-Compositing is the use case where Pro genuinely pays off — its 14-reference capacity + 5-human budget is its biggest edge over Flash.
+Compositing is where nb3 (and Pro) pay off — 14-reference capacity is their biggest edge over Flash. Pro allows 5 humans vs nb3's 4 characters; for exactly 5 people, use Pro.
 
 ## 3. Prompt skeleton
 
@@ -84,9 +84,9 @@ CRITICAL constraints:
 >
 > CRITICAL: preserve the bottle's branding and label exactly from reference 1. Do not borrow the second reference's specific brand-name visible appliances — replace any visible brand text with generic surfaces.
 
-→ `edit_image` with `imagePaths: [bottle.jpg, kitchen.jpg, lighting.jpg]`. Auto-routes to Pro (3+ refs).
+→ `edit_image` with `imagePaths: [bottle.jpg, kitchen.jpg, lighting.jpg]`. Auto-routes to nb3.
 
-### Multi-character scene (5 references — Pro-only territory)
+### Multi-character scene (5 references — Pro, since nb3 caps characters at 4)
 
 > Compose a new scene with two characters from the reference images.
 >
@@ -102,7 +102,7 @@ CRITICAL constraints:
 >
 > CRITICAL: preserve each character's identity exactly from their reference. Do not introduce other people into the scene. No text in image.
 
-→ `model: "pro"` (or auto, since 5 refs trigger Pro). Pro's 5-human budget is exactly what this needs.
+→ `model: "pro"` (auto would pick nb3, which caps at 4 characters). Pro's 5-human budget is exactly what this needs.
 
 ### Brand-consistent ad (12 brand references)
 
@@ -131,7 +131,7 @@ Total: 12 images. Pass all as `imagePaths`:
 >
 > CRITICAL: match the established palette, lighting, and mood. No text in image. No real public figures.
 
-This is Google's officially recommended "few-shot prompting for designers" pattern. Pro handles it; Flash will average too much.
+This is Google's officially recommended "few-shot prompting for designers" pattern. nb3 and Pro handle it; Flash will average too much.
 
 ## 5. Output management
 
@@ -151,7 +151,7 @@ This is Google's officially recommended "few-shot prompting for designers" patte
 - More than 14 references — silently truncated by the API.
 - Refs that contradict each other (warm sunlight + cold neon) — model picks one and ignores the other.
 - Unnamed contributions ("here are 5 images, make something") — model averages and outputs slop.
-- Compositing 3+ humans on Flash — use Pro for 4+ humans, Flash maxes at 4.
+- Compositing many humans on Flash — nb3 handles 4 characters, Pro 5.
 - Trying to composite text + image at once — too many constraints. Generate the photo first, then add text in a second `edit_image` pass with `hasText: true`.
 
 ## Hand-off

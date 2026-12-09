@@ -5,13 +5,13 @@ description: Use this when the user asks for an infographic, data visualization,
 
 # Infographic / structured layout with legible text
 
-Infographics combine three things only Nano Banana Pro does well at scale:
+Infographics combine three things only Nano Banana 3 (default) and Pro do well at scale:
 
 1. **Legible multilingual text rendering** inside the image
 2. **Structured layout** — numbered steps, columns, stacked sections
 3. **Factuality** — accurate-looking labels, dates, citations
 
-Always set `hasText: true` here — this auto-routes to Pro.
+Always set `hasText: true` here. Auto routes to Nano Banana 3. For live data (weather, prices, scores) add `googleSearch: "web"`.
 
 ## 1. Gather context
 
@@ -27,9 +27,9 @@ Always set `hasText: true` here — this auto-routes to Pro.
 | --- | --- |
 | Tool | `generate_image` |
 | `aspectRatio` | 9:16 (vertical infographic, Pinterest/IG story), 16:9 (slide / web), 4:5 (social carousel) |
-| `resolution` | 2K (don't go 4K — Pro 4K costs 1.8× and the difference is invisible on screens) |
-| `hasText` | **true** (always — this triggers Pro auto-routing) |
-| `model` | omit (auto routes to Pro via hasText) |
+| `resolution` | 2K (4K only for print; nb3 4K costs 2.2× 2K) |
+| `hasText` | **true** (always) |
+| `model` | omit (auto → nb3). Want an editable vector version? `generate_svg_layers` gives live text in SVG. |
 | `numImages` | 1 |
 
 ## 3. Prompt skeleton
@@ -78,7 +78,7 @@ If a label is mis-spelled or the wrong text appeared:
 
 ## 6. Limits
 
-- **Paragraphs > 400 words** of in-image text degrade even on Pro. For dense text use a horizontal layout with bullets, not paragraphs.
+- **Paragraphs > 400 words** of in-image text degrade even on nb3/Pro. For dense text use a horizontal layout with bullets, not paragraphs.
 - **Tiny fonts** (< 12px equivalent) garble. Keep readable.
 - **Numeric labels on real charts** — the model can be off by a value or two. Use it for visual-aid charts (general shape), not for client-facing data viz with real numbers.
 - **Anime / cartoon style icons** raise Layer-2 false positives — use flat geometric instead.

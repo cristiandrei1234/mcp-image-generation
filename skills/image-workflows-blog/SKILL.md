@@ -11,16 +11,16 @@ A typical published article needs multiple images at different sizes and aspects
 
 | Slot | Aspect | Resolution | Model (auto) | Purpose |
 | --- | --- | --- | --- | --- |
-| **Hero** | 16:9 | 2K | Flash (or Pro if text wanted) | The image readers see first |
-| **Open Graph / social share** | 16:9 | 1K | Flash | Twitter / LinkedIn / FB preview |
-| **Body image 1–3** | 16:9 or 4:3 | 1K | Flash | Illustrate specific sections |
-| **Pinterest** | 3:4 | 1K | Flash | Vertical, reframed from the hero |
+| **Hero** | 16:9 | 2K | auto (nb3) | The image readers see first |
+| **Open Graph / social share** | 16:9 | 1K | auto (nb3) | Twitter / LinkedIn / FB preview |
+| **Body image 1–3** | 16:9 or 4:3 | 1K | auto (nb3) | Illustrate specific sections |
+| **Pinterest** | 3:4 | 1K | auto (nb3) | Vertical, reframed from the hero |
 
 For a short post (<800 words), drop body images to 1; for long-form (>2000 words), aim for 3–4.
 
 ## Production order
 
-1. **Hero first** — `generate_image` at 16:9, 2K. Set `hasText: true` if the hero must show the article title (this auto-routes to Pro). This is the visual anchor; everything else derives from it.
+1. **Hero first** — `generate_image` at 16:9, 2K. Set `hasText: true` if the hero must show the article title (auto → nb3 renders text well). This is the visual anchor; everything else derives from it.
 2. **Pinterest variant** — `edit_image` with the hero as `imagePaths`, aspectRatio=3:4, resolution=1K, prompt `"reframe to vertical 3:4 composition, keep subject centered, same style"`. Free visual consistency.
 3. **Body images** — `generate_image` at 16:9, 1K, one per call. Use the same style anchor in every prompt.
 4. **Open Graph** — usually the hero downscaled (no extra generation needed). If you need text overlay, `edit_image` with the hero + `hasText: true`.
@@ -40,7 +40,7 @@ The "No text in image" clause is important for hero/body images — text in the 
 
 ## Worked example — article on "How agentic commerce reshapes e-commerce in 2026"
 
-**Hero (16:9, 2K, hasText=false → Flash)**:
+**Hero (16:9, 2K, hasText=false → nb3)**:
 > Conceptual editorial photography of a robotic hand and a human hand meeting over a glowing digital marketplace floating between them, with soft blue and warm gold light. Shallow depth of field, slight bokeh in the background, optimistic professional magazine style. Cream-and-navy color palette with amber accents. No text in image. Generous negative space at the top for cropping.
 
 **Pinterest variant via `edit_image`** (3:4, 1K):
@@ -62,20 +62,20 @@ The "No text in image" clause is important for hero/body images — text in the 
 
 For "best practices" or "guide" articles where the hero acts as a thumbnail with the article title:
 
-- Set `hasText: true` (auto-routes to Pro).
+- Set `hasText: true` (auto → nb3).
 - Put the exact title in quotes: `with the headline "How Agentic Commerce Reshapes E-Commerce" in bold sans-serif, white, centered on the upper third`.
 - Specify font style and position.
-- Pro will render it legibly; Flash often garbles.
+- nb3 renders it legibly; Flash often garbles.
 
 ## Cost estimate (auto-routing on)
 
 Typical post (1 hero + 3 body + 1 Pinterest):
-- 1 hero @ 2K Flash: $0.101
-- 3 body @ 1K Flash: 3 × $0.067 = $0.20
-- 1 Pinterest @ 1K Flash (via edit_image): $0.067
+- 1 hero @ 2K nb3: $0.050
+- 3 body @ 1K nb3: 3 × $0.034 = $0.10
+- 1 Pinterest @ 1K nb3 (via edit_image): $0.034
 - **Total: ~$0.37 per article**
 
-With a title-card hero (hasText=true → Pro 2K = $0.134): +$0.03.
+A title-card hero costs the same (nb3 handles text at no premium).
 
 ## Avoid
 

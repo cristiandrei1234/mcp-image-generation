@@ -7,7 +7,7 @@ description: Use this when the user asks for an e-commerce product image, Amazon
 
 Two distinct deliverables under the same skill:
 
-- **Main image** — pure white background, Amazon-compliant, identity-preserved. Default model: Flash.
+- **Main image** — pure white background, Amazon-compliant, identity-preserved. Default model: auto (Nano Banana 3). For a true cut-out with alpha, add `background: "transparent"` (or use `segment_objects` on an existing photo).
 - **Variant** — same product, different color / angle / pose. Use `edit_image` with the main as reference.
 
 For *contextual* / styled lifestyle shots (product in a room, on a desk, in use), see `lifestyle-shot` instead.
@@ -22,12 +22,12 @@ For *contextual* / styled lifestyle shots (product in a room, on a desk, in use)
 
 | Deliverable | Tool | Aspect | Resolution | Model | hasText |
 | --- | --- | --- | --- | --- | --- |
-| Amazon main image | `edit_image` | 1:1 | 2K | Flash (auto) | false |
-| Catalog white-BG | `edit_image` | 1:1 or 4:5 | 2K | Flash | false |
-| Multi-angle set | `edit_image` chain | 1:1 | 2K | Flash | false |
-| Ghost mannequin | `edit_image` | 4:5 or 1:1 | 2K | Flash | false |
-| Color variant | `edit_image` | match original | match | Flash | false |
-| Pack of 10+ variants | `batch_generate_image` | 1:1 | 1K → 2K final | Flash | false |
+| Amazon main image | `edit_image` | 1:1 | 2K | auto (nb3) | false |
+| Catalog white-BG | `edit_image` | 1:1 or 4:5 | 2K | auto (nb3) | false |
+| Multi-angle set | `edit_image` chain | 1:1 | 2K | auto (nb3) | false |
+| Ghost mannequin | `edit_image` | 4:5 or 1:1 | 2K | auto (nb3) | false |
+| Color variant | `edit_image` | match original | match | auto (nb3) | false |
+| Pack of 10+ variants | `batch_generate_image` | 1:1 | 1K → 2K final | auto (nb3) | false |
 
 `generate_image` (text-only) is the wrong tool here — without a reference photo, the model invents the product.
 
@@ -59,7 +59,7 @@ If composition drift creeps in by call 4–5, re-anchor by passing the ORIGINAL 
 
 For 20+ color swaps or angle variations:
 
-1. Validate with one sync `edit_image` call (Flash, 1K).
+1. Validate with one sync `edit_image` call (auto/nb3, 1K).
 2. If output looks right, submit the full set:
    ```
    batch_generate_image({
@@ -104,7 +104,7 @@ For e-commerce: rare, but apparel close to "underwear" or "swimwear" can trigger
 - For pure aesthetic / marketing-y hero shots of a product (not catalog) → `marketing-hero`.
 - For dedicated color / angle / pose variant workflow → `generate-variants` (deeper than this skill's section).
 - For combining product + setting + lighting from separate references → `combine-references`.
-- For upscaling the final pick to 4K → `upscale-or-restore`.
+- For upscaling the final pick to 4K → `upscale_image` (see `upscale-or-restore`).
 - For prompt structure rules → `nano-banana-prompting`.
 - For batch routing → `image-resolution-routing`.
 - For safety errors → `image-safety-handling`.

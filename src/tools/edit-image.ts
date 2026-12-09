@@ -11,6 +11,7 @@ import {
   PersonGenerationSchema,
   ResolutionSchema,
   ThinkingLevelSchema,
+  BackgroundSchema,
 } from "../config/schema.js";
 import { errorResult, filesResult } from "./helpers.js";
 
@@ -20,7 +21,7 @@ const inputShape = {
     .min(1)
     .max(14)
     .describe(
-      "Absolute paths to 1–14 source images on disk (PNG/JPG/WebP). Used as visual reference: edit (1–2 images), style transfer (1–3), character consistency (up to 4 on Flash, 5 on Pro), object/product consistency (up to 10 on Flash, 6 on Pro), or compositing (any mix up to 14). >3 images auto-routes to Pro.",
+      "Absolute paths to 1–14 source images on disk (PNG/JPG/WebP). Used as visual reference: edit (1–2 images), style transfer (1–3), character consistency (up to 4 on Flash, 5 on Pro), object/product consistency (up to 10 on Flash/nb3, 6 on Pro), or compositing (any mix up to 14). nb3: up to 10 object + 4 character refs, 14 total.",
     ),
   prompt: z
     .string()
@@ -32,7 +33,7 @@ const inputShape = {
   aspectRatio: AspectRatioSchema.optional().describe(
     "Output shape. Defaults to config. Use when you want to reframe (e.g. hero 16:9 → Pinterest 3:4).",
   ),
-  resolution: ResolutionSchema.optional().describe("Output resolution. Defaults to config."),
+  resolution: ResolutionSchema.optional().describe("Output resolution. Defaults to config. 8K is nb3-only; 512 is Flash-only."),
   numImages: z
     .number()
     .int()
@@ -43,8 +44,16 @@ const inputShape = {
   seed: z.number().int().optional(),
   thinkingLevel: ThinkingLevelSchema.optional(),
   personGeneration: PersonGenerationSchema.optional(),
-  model: ModelChoiceSchema.optional().default("auto"),
+  model: ModelChoiceSchema.optional().default("auto").describe(
+    "auto → nb3 (Nano Banana 3) unless resolution=512 (→ flash). 'flash' / 'pro' keep their previous behavior exactly; 'nb3' forces Nano Banana 3.",
+  ),
   hasText: z.boolean().optional(),
+  background: BackgroundSchema.optional().describe(
+    "Nano Banana 3 only (auto-routes to nb3). 'transparent' = real alpha PNG cut-out (stickers, logos, product cut-outs; do NOT write 'checkerboard' or 'white background' in the prompt). 'opaque' forces a solid JPEG. 'auto' (default) lets the model decide.",
+  ),
+  googleSearch: z.enum(["web", "web_and_image"]).optional().describe(
+    "Ground the image in Google Search (nb3 / pro): 'web' for facts (weather, scores, current events, real products), 'web_and_image' adds Google Image Search for visual accuracy of real places/objects. Billed per search beyond the free monthly quota.",
+  ),
 };
 
 const MAX_IMAGE_BYTES = 20 * 1024 * 1024;
@@ -69,6 +78,8 @@ export function makeEditImageHandler(deps: EditImageDeps) {
     personGeneration?: z.infer<typeof PersonGenerationSchema>;
     model?: z.infer<typeof ModelChoiceSchema>;
     hasText?: boolean;
+    background?: z.infer<typeof BackgroundSchema>;
+    googleSearch?: "web" | "web_and_image";
   }) => {
     const refs: Array<{ data: Buffer; mimeType: string }> = [];
     for (const path of args.imagePaths) {
@@ -99,6 +110,8 @@ export function makeEditImageHandler(deps: EditImageDeps) {
       personGeneration: args.personGeneration,
       model: args.model,
       hasText: args.hasText,
+      background: args.background,
+      googleSearch: args.googleSearch,
       referenceImages: refs,
     });
     if (!result.ok) return errorResult(result.error);
@@ -114,13 +127,15 @@ export function registerEditImage(server: McpServer, deps: EditImageDeps): void 
     "edit_image",
     {
       title: "Edit Image",
-      description: `Edit one or more source images using Google Nano Banana 2.
+      description: `Edit one or more source images using Google Nano Banana (3 by default; 'flash'/'pro' on request).
 
 Supports natural-language edits while preserving subject identity. Use for:
 - Reframing/aspect-ratio changes ("convert this hero to vertical 3:4")
 - Object/background changes ("change the sky to a sunset", "remove the watermark")
 - Style transfer (combine multiple reference images + a style description)
 - Iterative refinement (call repeatedly with the previous output as input)
+
+Nano Banana 3 also understands prompt-only perception edits: "segment every instance with a distinct solid color", "render a monocular metric depth map", "render 3D surface normals". For pixel-exact edits use mask_edit_image; for cut-outs use segment_objects or background='transparent'.
 
 Tips: one change per call, mention what to keep unchanged, pass the previous output's file path as imagePaths for multi-turn refinement.`,
       inputSchema: inputShape,
