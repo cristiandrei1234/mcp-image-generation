@@ -37,7 +37,7 @@ describe("GimageConfigSchema", () => {
   it("rejects invalid resolution", () => {
     const result = GimageConfigSchema.safeParse({
       ...validConfig,
-      defaults: { aspectRatio: "1:1", resolution: "8K" },
+      defaults: { aspectRatio: "1:1", resolution: "16K" },
     });
     expect(result.success).toBe(false);
   });

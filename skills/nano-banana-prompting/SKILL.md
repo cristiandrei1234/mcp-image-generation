@@ -1,11 +1,11 @@
 ---
 name: nano-banana-prompting
-description: Use when generating or editing images via the image-generation MCP server (Google Nano Banana 2 Flash + Nano Banana Pro). Provides the prompt structure, length sweet spots, anti-patterns, text-rendering rules, and reference-image patterns that are specific to these autoregressive (not diffusion) models.
+description: Use when generating or editing images via the image-generation MCP server (Google Nano Banana 3 — default — plus Nano Banana 2 Flash and Nano Banana Pro). Provides the prompt structure, length sweet spots, anti-patterns, text-rendering rules, and reference-image patterns that are specific to these autoregressive (not diffusion) models.
 ---
 
-# Prompting Nano Banana 2 + Nano Banana Pro
+# Prompting Nano Banana 3, Nano Banana 2 Flash and Nano Banana Pro
 
-The `image-generation` MCP server exposes `generate_image`, `edit_image`, and three batch tools. Internally both Google models — **Nano Banana 2** (Flash 3.1) and **Nano Banana Pro** (Gemini 3 Pro Image) — are autoregressive multimodal LLMs, NOT diffusion. This single fact changes everything about how you prompt them.
+The `image-generation` MCP server exposes `generate_image`, `edit_image`, five Nano Banana 3 tools (`upscale_image`, `mask_edit_image`, `generate_svg_layers`, `decompose_layers`, `segment_objects`) and three batch tools. All three Google models — **Nano Banana 3** (`gemini-nano-banana-3`, default under `auto`), **Nano Banana 2** (Flash 3.1) and **Nano Banana Pro** (Gemini 3 Pro Image) — are autoregressive multimodal LLMs, NOT diffusion. This single fact changes everything about how you prompt them.
 
 ## Core principle
 
@@ -16,7 +16,7 @@ Concretely:
 - Long, descriptive sentences work better than short keyword soup.
 - Multi-step instructions ("First… Then… Finally…") are executed in order.
 - Constraints inside the prompt are respected (hex colors, exact text, positional rules).
-- Max input is **32,768 tokens** (~24,000 words). The sweet spot is **80–250 words for generate, 30–120 for edits**. Longer is fine for highly constrained briefs; shorter than ~30 words gives generic output.
+- Max input is **131,072 tokens** on nb3 and Pro, 65,536 on Flash. The sweet spot is **80–250 words for generate, 30–120 for edits**. Longer is fine for highly constrained briefs; shorter than ~30 words gives generic output.
 - JSON-shaped constraints embedded in prose are respected. Example: `"Render the chart with these series: revenue (#2563EB, solid line), costs (#F59E0B, dashed line), profit (#10B981, area fill at 30% opacity)."` works.
 
 ## Multi-step instructions
@@ -78,15 +78,15 @@ Three working alternatives:
 2. **Explicit exclusion at the end.** `"Avoid: text overlays, watermarks, harsh reflections, extra limbs, deformed hands."`
 3. **Constrained edits.** `"Change ONLY the sofa to brown leather. Keep everything else — pillows, lighting, walls — unchanged."`
 
-Pro respects exclusion lists better than Flash.
+nb3 and Pro respect exclusion lists better than Flash.
 
 ## Text rendering inside images
 
-This is the killer feature, but only on **Nano Banana Pro**. Flash often garbles text.
+This is the killer feature of **Nano Banana 3** (default) and Pro. Flash often garbles text.
 
 When the image must contain readable text:
 
-1. Set `hasText: true` on `generate_image` — this auto-routes to Pro.
+1. Leave `model` on auto (→ nb3) and set `hasText: true` as a hint. Never force `flash` for text.
 2. Put the exact text in **quotes** in the prompt: `with the text "Summer Sale 2026" in bold red letters`.
 3. Specify **position**: `text in the upper right corner`, `centered below the product`.
 4. Specify **typography**: `bold sans-serif`, `serif`, `handwritten script`, `condensed display font`.
@@ -101,10 +101,11 @@ For series of images with the same person / product / character:
 
 1. Generate the first image with maximum detail about the subject.
 2. Save the file path.
-3. For each subsequent image, call `edit_image` with the first as `imagePaths` (≥4 references → auto-routes to Pro for the higher human/object budget).
+3. For each subsequent image, call `edit_image` with the first as `imagePaths`. If the series started on Pro, keep `model: "pro"` so the look stays consistent.
 4. Re-anchor every 5–10 turns; quality drifts beyond that.
 
 Reference image budgets:
+- **nb3**: 4 characters / 10 objects / 14 total
 - **Flash 3.1**: 4 humans / 10 objects / 14 total
 - **Pro**: 5 humans / 6 objects / 14 total (better composition reasoning)
 
@@ -129,11 +130,23 @@ If you need a true chat session (rare — usually 5 stateless edits with the ori
 
 ## When to set `thinkingLevel`
 
-Only meaningful on Flash. Pro is locked at max thinking.
+- **nb3**: MINIMAL / MEDIUM (default) / HIGH (LOW is sent as MEDIUM; thinking can't be off).
+- **Flash**: MINIMAL / LOW / MEDIUM / HIGH.
+- **Pro**: locked at max; the field is ignored.
 
-- **Omit** by default — Flash auto-picks.
+- **Omit** by default.
 - **`HIGH`** when a previous attempt failed and you need a complex multi-subject composition.
 - Higher = slower and ~5–18% more expensive. Don't enable preemptively.
+
+## Nano Banana 3 prompting notes
+
+- **Transparency**: use `background: "transparent"`. Describe the subject only. Never write "checkerboard", "transparent background pattern" or "white background".
+- **Layers** (`decompose_layers`): say what belongs on which layer ("each character on its own layer, speech bubbles on a separate layer"). HIGH thinking helps.
+- **Segmentation** (`segment_objects`): name each target unambiguously ("the girl in the yellow raincoat, left"). For crowded scenes, add a copy of the image with a red box around the target.
+- **Masks** (`mask_edit_image`): the prompt describes ONLY what fills the white area. The rest is preserved pixel-for-pixel, so no "keep everything else" clause is needed.
+- **Perception maps** via `edit_image`: "render an instance segmentation map, each object a distinct solid color", "render a monocular metric depth map", "render 3D surface normals".
+- **Search grounding** (`googleSearch`): name the real thing and the date ("today's weather in Bucharest as an infographic"). Add `web_and_image` for real landmarks or products.
+- **SVG** (`generate_svg_layers`): ask for flat shapes, few colors and live text. Photographic detail doesn't vectorize well.
 
 ## Hand-off
 
@@ -146,5 +159,5 @@ Only meaningful on Flash. Pro is locked at max thinking.
 - Same subject across many images (color/angle/scene variants) → `generate-variants`
 - New subject in the visual style of N references → `style-transfer`
 - Combine specific parts from multiple images into one composite → `combine-references`
-- Upscale / enhance / restore an existing image → `upscale-or-restore`
+- Upscale / enhance / restore an existing image → `upscale-or-restore` (pure upscale → `upscale_image`)
 - Reacting to IMAGE_SAFETY / SAFETY errors → `image-safety-handling`

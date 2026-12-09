@@ -113,7 +113,7 @@ describe("GeminiBatchService", () => {
         src: Array<{ model: string; contents: unknown; config: { imageConfig: { aspectRatio: string } } }>;
         config?: { displayName?: string };
       };
-      expect(args.model).toBe("gemini-3.1-flash-image-preview");
+      expect(args.model).toBe("gemini-nano-banana-3");
       expect(args.src).toHaveLength(2);
       expect(args.src[0]!.config.imageConfig.aspectRatio).toBe("1:1");
       expect(args.config?.displayName).toBe("test");

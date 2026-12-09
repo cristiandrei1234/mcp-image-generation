@@ -36,7 +36,7 @@ Do NOT activate when:
 | `imagePaths` | 1–3 style refs, ordered by influence (first = strongest) |
 | `aspectRatio` | matches the deliverable (independent of the references' aspect) |
 | `resolution` | 2K |
-| `model` | omit (auto). 1–3 refs stay on Flash. Set `model: "pro"` if style is highly detailed / textured / multi-element. |
+| `model` | omit (auto → Nano Banana 3, strong style adherence, up to 14 refs). Use `"pro"` only to match an existing Pro series. |
 | `hasText` | only if the new image also needs rendered text |
 | `numImages` | 1 (try `numImages: 2` once to see variation, then commit to one) |
 
@@ -87,7 +87,7 @@ User has 3 prior brand ads and wants a new one in the same family.
 >
 > 16:9, 2K. No text. Avoid stock-photo aesthetic.
 
-→ `edit_image` with `imagePaths: [ad1.jpg, ad2.jpg, ad3.jpg]`. Auto-routing stays on Flash (3 refs); set `model: "pro"` if you want stronger style adherence.
+→ `edit_image` with `imagePaths: [ad1.jpg, ad2.jpg, ad3.jpg]`. Auto routes to nb3.
 
 ### Hand-drawn sketch → photoreal rendering in the same composition
 

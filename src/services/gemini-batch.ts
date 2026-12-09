@@ -9,7 +9,6 @@ import type { Logger } from "../infra/logger.js";
 import {
   buildGenerateContentArgs,
   classifyGeminiError,
-  MODEL_ID,
   type GenerateOpts,
 } from "./gemini-image.js";
 
@@ -63,8 +62,28 @@ export class GeminiBatchService {
       displayName: opts.displayName,
     });
 
-    const inlinedRequests = opts.requests.map((req) => {
-      const args = buildGenerateContentArgs(req);
+    // A batch job runs against ONE model. Previously the job model was always Flash;
+    // now it is the (single) model the requests resolve to.
+    const built = opts.requests.map((req) => buildGenerateContentArgs(req));
+    const models = [...new Set(built.map((b) => b.model))];
+    if (models.length > 1) {
+      return err({
+        kind: "bad_request",
+        status: 400,
+        message: `All requests in one batch must resolve to the same model (got ${models.join(", ")}). Set 'model' explicitly or split into separate batches.`,
+      });
+    }
+    const unsupported = opts.requests.find((r) => r.background || r.task || r.resolution === "8K" || r.googleSearch);
+    if (unsupported) {
+      return err({
+        kind: "bad_request",
+        status: 400,
+        message: "Batch requests support plain generation only (no background/task/8K/googleSearch). Use the sync tools for those.",
+      });
+    }
+    const batchModel = models[0]!;
+
+    const inlinedRequests = built.map((args) => {
       return {
         model: args.model,
         contents: args.contents,
@@ -74,7 +93,7 @@ export class GeminiBatchService {
 
     try {
       const job = await this.client.batches.create({
-        model: MODEL_ID,
+        model: batchModel,
         src: inlinedRequests,
         ...(opts.displayName && { config: { displayName: opts.displayName } }),
       });
@@ -175,6 +194,7 @@ export class GeminiBatchService {
       }
       const parts = r.response?.candidates?.[0]?.content?.parts ?? [];
       for (const part of parts) {
+        if (part.thought) continue;
         const inline = part.inlineData;
         if (inline?.data) {
           const ext = mime.getExtension(inline.mimeType ?? "image/png") ?? "png";

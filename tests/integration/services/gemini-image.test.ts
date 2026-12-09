@@ -11,7 +11,13 @@ vi.mock("@google/genai", async () => {
     models = {
       generateContentStream: vi.fn(),
     };
-    constructor(_opts: unknown) {
+    constructor(opts: { httpOptions?: { apiVersion?: string } }) {
+      // The service lazily builds a second (v1alpha) client for Nano Banana 3.
+      // Share the mock so tests can assert on every call through one instance.
+      if (opts?.httpOptions?.apiVersion && lastInstance) {
+        this.models = lastInstance.models as unknown as GoogleGenAI["models"];
+        return;
+      }
       lastInstance = this;
     }
   }
@@ -99,7 +105,7 @@ describe("GeminiImageService integration (SDK mocked)", () => {
       contents: Array<{ role: string; parts: Array<{ text?: string; inlineData?: unknown }> }>;
     };
 
-    expect(req.model).toBe("gemini-3.1-flash-image-preview");
+    expect(req.model).toBe("gemini-nano-banana-3");
     expect(req.config.responseModalities).toEqual(["IMAGE"]);
     expect(req.config.imageConfig.aspectRatio).toBe("16:9");
     expect(req.config.imageConfig.imageSize).toBe("2K");
@@ -268,8 +274,8 @@ describe("GeminiImageService integration (SDK mocked)", () => {
     expect(errorLogger.error).toHaveBeenCalled();
   });
 
-  describe("auto-routing between Flash and Pro", () => {
-    it("default → Flash model id", async () => {
+  describe("auto-routing (Nano Banana 3 default, flash/pro explicit)", () => {
+    it("default → Nano Banana 3 model id", async () => {
       const service = new GeminiImageService("AIza", noopLogger, outputDir);
       const inst = await lastInstance();
       inst.models.generateContentStream.mockResolvedValue(makeStream([chunk(imagePart("AAAA"))]));
@@ -282,10 +288,10 @@ describe("GeminiImageService integration (SDK mocked)", () => {
       });
 
       const req = inst.models.generateContentStream.mock.calls[0]![0] as { model: string };
-      expect(req.model).toBe("gemini-3.1-flash-image-preview");
+      expect(req.model).toBe("gemini-nano-banana-3");
     });
 
-    it("hasText=true → Pro model id", async () => {
+    it("hasText=true → Nano Banana 3 model id", async () => {
       const service = new GeminiImageService("AIza", noopLogger, outputDir);
       const inst = await lastInstance();
       inst.models.generateContentStream.mockResolvedValue(makeStream([chunk(imagePart("AAAA"))]));
@@ -299,10 +305,10 @@ describe("GeminiImageService integration (SDK mocked)", () => {
       });
 
       const req = inst.models.generateContentStream.mock.calls[0]![0] as { model: string };
-      expect(req.model).toBe("gemini-3-pro-image-preview");
+      expect(req.model).toBe("gemini-nano-banana-3");
     });
 
-    it("resolution=4K → Pro model id", async () => {
+    it("resolution=4K → Nano Banana 3 model id", async () => {
       const service = new GeminiImageService("AIza", noopLogger, outputDir);
       const inst = await lastInstance();
       inst.models.generateContentStream.mockResolvedValue(makeStream([chunk(imagePart("AAAA"))]));
@@ -315,7 +321,7 @@ describe("GeminiImageService integration (SDK mocked)", () => {
       });
 
       const req = inst.models.generateContentStream.mock.calls[0]![0] as { model: string };
-      expect(req.model).toBe("gemini-3-pro-image-preview");
+      expect(req.model).toBe("gemini-nano-banana-3");
     });
 
     it("model='flash' forces Flash even with Pro triggers", async () => {

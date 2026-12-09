@@ -22,8 +22,8 @@ If context is missing, propose plausible defaults and ask the user to confirm ra
 | --- | --- |
 | `aspectRatio` | 21:9 for landing hero, 16:9 for OG / slide / blog, 4:5 for LinkedIn carousel |
 | `resolution` | 2K (use 4K only for billboard or print) |
-| `hasText` | `true` if a headline must be rendered legibly — auto-routes to Pro |
-| `model` | omit (auto) — Pro fires automatically when `hasText: true` |
+| `hasText` | `true` if a headline must be rendered legibly |
+| `model` | omit (auto → Nano Banana 3, strong text rendering) |
 | `numImages` | 1 (use 2–3 only for exploration, not production) |
 
 ## 3. Construct the prompt
@@ -82,13 +82,13 @@ Save returned path(s); display the file path and a one-line description back to 
 
 > A wide cinematic hero for a SaaS landing page about AI agent orchestration. An abstract isometric scene of geometric crystalline shapes floating in a void, glass-like translucency catching colored light, suggesting nodes in a network. 21:9, composition off-center to the right to leave generous left-side negative space for the headline. Dramatic single-source rim light from upper left, deep teal-to-violet gradient ambient, subtle volumetric haze. Color palette: #0A0A0F deep near-black, #6366F1 indigo accents, #F59E0B amber highlights. Style: ultra-clean 3D render, Stripe-meets-Linear aesthetic, sub-pixel sharp. No text, no logos, no people. Avoid: stock-photo clichés, gradient mesh backgrounds, generic AI aesthetic.
 
-### OG image with headline (16:9, 2K, hasText=true → Pro)
+### OG image with headline (16:9, 2K, hasText=true → nb3)
 
 > Horizontal 16:9 social share for an article titled "The State of AI in 2026." Background: dark navy #0F172A with a faint dotted grid. Foreground: a single bold 3D geometric icon of interconnected glowing cyan nodes on the left third. Right two-thirds: the headline "The State of AI in 2026" in clean bold sans-serif (Inter family), white, large; subtitle "Trends, models, and what comes next" in lighter grey below. Bottom-right corner: a small "yourcompany.com" tag. Text must be sharp, perfectly spelled, properly kerned. No watermarks, no stock-photo people, no generic AI aesthetic.
 
 → call with `hasText: true`.
 
-### McKinsey-style pitch slide (16:9, 2K, hasText=true → Pro)
+### McKinsey-style pitch slide (16:9, 2K, hasText=true → nb3)
 
 > 16:9 deck slide explaining the three pillars of an AI automation platform: "Connect", "Orchestrate", "Govern". McKinsey-consulting visual style: white background, generous negative space, single horizontal row of three pillars, each represented by a minimal geometric icon (plug, conductor's wand, shield). Each pillar's title in bold dark navy below its icon, a two-sentence description in mid-grey under the title. Top-left header reads "Q2 2026" in small caps. Bottom-right corner: subtle page-number "3/24". Typography: Inter, geometric, professional. No photographs, no decorative gradients, no clipart.
 
@@ -99,7 +99,7 @@ Save returned path(s); display the file path and a one-line description back to 
 - Stock-photo cliché subjects (`businessman shaking hands`, `lightbulb idea`, `rocket launch`).
 - Asking for "logos" without brand reference images attached.
 - Real celebrities or named characters (Disney, Marvel) — IMAGE_SAFETY blocks.
-- Trying to fit a paragraph of marketing copy inside an image. Anything > 400 words of rendered text degrades, even on Pro.
+- Trying to fit a paragraph of marketing copy inside an image. Anything > 400 words of rendered text degrades, even on nb3/Pro.
 
 ## Hand-off
 
@@ -108,5 +108,5 @@ Save returned path(s); display the file path and a one-line description back to 
 - For multi-slide decks needing strict brand consistency across 5+ slides → `combine-references` (with a brand reference library).
 - For producing variants of a hero (color swaps, A/B tests) → `generate-variants`.
 - For applying a moodboard's style to a hero subject → `style-transfer`.
-- For upscaling the final hero to 4K for billboard / print → `upscale-or-restore`.
+- For upscaling the final hero to 4K/8K for billboard / print → `upscale_image` (see `upscale-or-restore`).
 - For generic prompt structure rules → `nano-banana-prompting`.

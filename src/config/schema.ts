@@ -18,10 +18,10 @@ export const AspectRatioSchema = z.enum([
 ]);
 export type AspectRatio = z.infer<typeof AspectRatioSchema>;
 
-export const ResolutionSchema = z.enum(["512", "1K", "2K", "4K"]);
+export const ResolutionSchema = z.enum(["512", "1K", "2K", "4K", "8K"]);
 export type Resolution = z.infer<typeof ResolutionSchema>;
 
-export const ModelChoiceSchema = z.enum(["auto", "flash", "pro"]);
+export const ModelChoiceSchema = z.enum(["auto", "flash", "pro", "nb3"]);
 export type ModelChoice = z.infer<typeof ModelChoiceSchema>;
 
 export const ThinkingLevelSchema = z.enum(["MINIMAL", "LOW", "MEDIUM", "HIGH"]);
@@ -29,6 +29,14 @@ export type ThinkingLevel = z.infer<typeof ThinkingLevelSchema>;
 
 export const PersonGenerationSchema = z.enum(["ALLOW_ALL", "ALLOW_ADULT", "DONT_ALLOW"]);
 export type PersonGeneration = z.infer<typeof PersonGenerationSchema>;
+
+/** Nano Banana 3 only: background transparency of the output. */
+export const BackgroundSchema = z.enum(["auto", "transparent", "opaque"]);
+export type Background = z.infer<typeof BackgroundSchema>;
+
+/** Nano Banana 3 only: resolutions accepted by the direct-upscale task. */
+export const UpscaleResolutionSchema = z.enum(["2K", "4K", "8K"]);
+export type UpscaleResolution = z.infer<typeof UpscaleResolutionSchema>;
 
 export const GimageConfigSchema = z.object({
   version: z.literal(1),

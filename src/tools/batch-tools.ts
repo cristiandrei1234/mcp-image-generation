@@ -29,7 +29,7 @@ const submitShape = {
     .min(1)
     .max(100)
     .describe(
-      "Array of independent image-generation requests (1–100). Each entry is the same shape as generate_image's input. The job is processed asynchronously by Google; results come back in up to 24h at 50% of the per-image price.",
+      "Array of independent image-generation requests (1–100). Each entry is the same shape as generate_image's input (without background/googleSearch). All entries must resolve to ONE model (auto → nb3, or 512 → flash). The job is processed asynchronously by Google; results come back in up to 24h at 50% of the per-image price.",
     ),
   displayName: z
     .string()

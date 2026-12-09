@@ -11,8 +11,9 @@ import { registerGenerateImage } from "./tools/generate-image.js";
 import { registerEditImage } from "./tools/edit-image.js";
 import { registerListCapabilities } from "./tools/list-capabilities.js";
 import { registerBatchTools } from "./tools/batch-tools.js";
+import { registerNb3Tools } from "./tools/nb3-tools.js";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 
 async function main(): Promise<void> {
   const logger = createLogger();
@@ -46,6 +47,7 @@ async function main(): Promise<void> {
 
   registerGenerateImage(server, { service: retryingService, defaults: config.defaults });
   registerEditImage(server, { service: retryingService, defaults: config.defaults });
+  registerNb3Tools(server, { service: retryingService, defaults: config.defaults });
   registerListCapabilities(server);
 
   const batchService = new GeminiBatchService(config.apiKey, logger, outputDir);

@@ -25,7 +25,7 @@ Pure catalog work (white BG, ghost mannequin) → use `ecommerce-product-shot` i
 | Tool | `edit_image` (product reference is mandatory) |
 | `aspectRatio` | 4:5 (Instagram), 16:9 (web hero), 1:1 (catalog secondary) |
 | `resolution` | 2K |
-| `model` | omit (auto). Routes to Pro automatically if >3 references. |
+| `model` | omit (auto → Nano Banana 3, up to 14 references). |
 | `hasText` | false |
 | `personGeneration` | `DONT_ALLOW` if no people, `ALLOW_ADULT` if adult-only |
 
@@ -62,7 +62,7 @@ If the brief is "use the product from image 1, in the setting of image 2, with t
 
 > Take the product from the first reference image and place it in the setting of the second reference image, with the lighting mood and color grading of the third. Preserve the product's exact branding from the first reference. Match the camera framing and depth of field of the second reference.
 
-With ≥4 references, auto-routing fires Pro for better compositional reasoning.
+nb3 handles up to 10 object + 4 character references with strong compositional reasoning.
 
 ## 6. On safety failure
 
@@ -89,6 +89,6 @@ See `image-safety-handling` for the full protocol.
 - For copying the look of a reference moodboard onto a new subject → `style-transfer`.
 - For combining specific parts (product from A, room from B, light from C) → `combine-references`.
 - For producing multiple variants of the same lifestyle scene → `generate-variants`.
-- For upscaling the final pick to 4K → `upscale-or-restore`.
+- For upscaling the final pick to 4K → `upscale_image` (see `upscale-or-restore`).
 - For prompt structure / language → `nano-banana-prompting`.
 - For safety errors → `image-safety-handling`.
