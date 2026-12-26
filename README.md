@@ -34,7 +34,7 @@ Plus 12 skills (markdown files) the AI loads on demand to pick the right tool wi
 
 - **Node.js ≥ 18** (Node 20 or 22 recommended) — <https://nodejs.org>
 - **Google AI Studio API key** — get one free at <https://aistudio.google.com/apikey>
-  - The key starts with `AIza...`
+  - Any key format works: both the older `AIza...` keys and the newer `AQ....` ones
   - Billing must be enabled in Google AI Studio to use Nano Banana 3 and Pro (Nano Banana 3 has no free tier)
 - **Claude Code** (or any MCP-capable client) — <https://claude.com/claude-code>
 

@@ -43,7 +43,7 @@ export const GimageConfigSchema = z.object({
   apiKey: z
     .string()
     .min(20, "API key looks too short")
-    .startsWith("AIza", "Google AI Studio keys start with 'AIza'"),
+    .regex(/^\S+$/, "API key must not contain spaces"),
   defaults: z.object({
     aspectRatio: AspectRatioSchema,
     resolution: ResolutionSchema,
