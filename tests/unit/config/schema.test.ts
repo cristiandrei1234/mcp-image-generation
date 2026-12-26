@@ -13,8 +13,13 @@ describe("GimageConfigSchema", () => {
     expect(result.success).toBe(true);
   });
 
-  it("rejects API key not starting with AIza", () => {
-    const result = GimageConfigSchema.safeParse({ ...validConfig, apiKey: "sk-" + "x".repeat(40) });
+  it("accepts API keys regardless of prefix", () => {
+    const result = GimageConfigSchema.safeParse({ ...validConfig, apiKey: "AQ." + "x".repeat(50) });
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects API key containing whitespace", () => {
+    const result = GimageConfigSchema.safeParse({ ...validConfig, apiKey: "AQ." + "x".repeat(20) + " " + "x".repeat(20) });
     expect(result.success).toBe(false);
     if (!result.success) {
       expect(result.error.issues.some((i) => i.path.includes("apiKey"))).toBe(true);

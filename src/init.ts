@@ -36,12 +36,12 @@ async function main(): Promise<void> {
   );
 
   const apiKey = await password({
-    message: "Google AI Studio API key (starts with AIza...):",
+    message: "Google AI Studio API key:",
     mask: "*",
     validate: (value) => {
       if (!value) return "API key is required";
-      if (!value.startsWith("AIza")) return "Google API keys start with 'AIza'";
-      if (value.length < 30) return "Key looks too short";
+      if (/\s/.test(value)) return "API key must not contain spaces";
+      if (value.length < 20) return "Key looks too short";
       return true;
     },
   });
