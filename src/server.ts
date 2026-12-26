@@ -13,7 +13,7 @@ import { registerListCapabilities } from "./tools/list-capabilities.js";
 import { registerBatchTools } from "./tools/batch-tools.js";
 import { registerNb3Tools } from "./tools/nb3-tools.js";
 
-const VERSION = "0.2.0";
+const VERSION = "0.2.1";
 
 async function main(): Promise<void> {
   const logger = createLogger();
